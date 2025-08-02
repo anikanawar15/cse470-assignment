@@ -1,0 +1,91 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.background-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  z-index: -1;
+  opacity: 0.6;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 1rem 2rem;
+  z-index: 1000;
+}
+
+nav .logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #00ffcc;
+}
+
+nav .nav-buttons button {
+  margin-left: 1rem;
+  padding: 0.5rem 1rem;
+  background: #00ffcc;
+  border: none;
+  border-radius: 5px;
+  color: #000;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+nav .nav-buttons button:hover {
+  background-color: #00ccaa;
+}
+
+.landing-content {
+  padding: 10rem 2rem;
+  text-align: center;
+}
+
+.form-container {
+  max-width: 400px;
+  margin: 10vh auto;
+  padding: 2rem;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 10px;
+  color: white;
+  text-align: center;
+}
+
+.form-container input,
+.form-container select {
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  border-radius: 5px;
+  border: none;
+}
+
+.form-container button {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  width: 100%;
+  background: #00ffcc;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+}
