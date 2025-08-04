@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Work Roots</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+        
+        .admin-table th, 
+        .admin-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .admin-table th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+        }
+        
+        .admin-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .user-role {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .role-admin {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .role-worker {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .role-client {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: none;
+            margin-right: 0.25rem;
+        }
+        
+        .btn-edit {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #3498db;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>WorkRoots</h2>
+                <p>Where Skills Meet Opportunity</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="skills.html">Skill Listing</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="payments.html">Payments</a></li>
+                <li><a href="jobs.html">Job Listing</a></li>
+                <li><a href="admin.html" class="active">Admin</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff" alt="User Avatar" id="user-avatar">
+                    <span id="user-greeting">Welcome, User</span>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Admin Dashboard</h2>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-users">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-skills">0</div>
+                        <div class="stat-label">Skill Listings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-bookings">0</div>
+                        <div class="stat-label">Bookings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-payments">0</div>
+                        <div class="stat-label">Payments</div>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="showAdminTab('users')">Users</div>
+                    <div class="tab" onclick="showAdminTab('skills')">Skills</div>
+                    <div class="tab" onclick="showAdminTab('bookings')">Bookings</div>
+                    <div class="tab" onclick="showAdminTab('payments')">Payments</div>
+                </div>
+                
+                <div id="users-tab" class="tab-content active">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Users will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="skills-tab" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Rate</th>
+                                <th>Worker</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="skills-table-body">
+                            <!-- Skills will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="bookings-tab" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Skill</th>
+                                <th>Worker</th>
+                                <th>Client</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table-body">
+                            <!-- Bookings will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="payments-tab" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Amount</th>
+                                <th>Worker</th>
+                                <th>Client</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table-body">
+                            <!-- Payments will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Your scripts -->
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Load user data
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.email}`;
+                
+                // Load user's avatar if available
+                db.collection('users').doc(user.uid).get().then((doc) => {
+                    if (doc.exists && doc.data().avatar) {
+                        document.getElementById('user-avatar').src = doc.data().avatar;
+                    }
+                    
+                    // Check if user is admin
+                    if (doc.data().role !== 'admin') {
+                        alert('You do not have permission to access this page');
+                        window.location.href = 'profile.html';
+                    } else {
+                        // Load admin data
+                        loadAdminStats();
+                        loadUsersTable();
+                    }
+                });
+            } else {
+                // User is signed out - should be redirected by auth.js
+            }
+        });
+        
+        function showAdminTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelector(`.tab[onclick="showAdminTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+            
+            // Load the appropriate table when tab is shown
+            if (tabId === 'users') loadUsersTable();
+            else if (tabId === 'skills') loadSkillsTable();
+            else if (tabId === 'bookings') loadBookingsTable();
+            else if (tabId === 'payments') loadPaymentsTable();
+        }
+        
+        function loadAdminStats() {
+            // Count users
+            db.collection('users').get().then((querySnapshot) => {
+                document.getElementById('total-users').textContent = querySnapshot.size;
+            });
+            
+            // Count skills
+            db.collection('skills').get().then((querySnapshot) => {
+                document.getElementById('total-skills').textContent = querySnapshot.size;
+            });
+            
+            // Count bookings
+            db.collection('bookings').get().then((querySnapshot) => {
+                document.getElementById('total-bookings').textContent = querySnapshot.size;
+            });
+            
+            // Count payments
+            db.collection('payments').get().then((querySnapshot) => {
+                document.getElementById('total-payments').textContent = querySnapshot.size;
+            });
+        }
+        
+        function loadUsersTable() {
+            const usersTable = document.getElementById('users-table-body');
+            usersTable.innerHTML = '';
+            
+            db.collection('users').get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => {
+                    const user = doc.data();
+                    const userId = doc.id;
+                    
+                    const tr = document.createElement('tr');
+                    
+                    // Get role class
+                    let roleClass = 'role-client';
+                    if (user.role === 'admin') roleClass = 'role-admin';
+                    else if (user.role === 'worker') roleClass = 'role-worker';
+                    
+                    // Format date
+                    const joinedDate = user.createdAt ? user.createdAt.toDate().toLocaleDateString() : 'N/A';
+                    
+                    tr.innerHTML = `
+                        <td>${user.name || 'N/A'}</td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td><span class="user-role ${roleClass}">${user.role || 'client'}</span></td>
+                        <td>${joinedDate}</td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="editUser('${userId}')">Edit</button>
+                            <button class="btn-action btn-delete" onclick="deleteUser('${userId}')">Delete</button>
+                        </td>
+                    `;
+                    
+                    usersTable.appendChild(tr);
+                });
+            });
+        }
+        
+        function loadSkillsTable() {
+            const skillsTable = document.getElementById('skills-table-body');
+            skillsTable.innerHTML = '';
+            
+            db.collection('skills').get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => {
+                    const skill = doc.data();
+                    const skillId = doc.id;
+                    
+                    const tr = document.createElement('tr');
+                    
+                    // Format date
+                    const createdDate = skill.createdAt ? skill.createdAt.toDate().toLocaleDateString() : 'N/A';
+                    
+                    tr.innerHTML = `
+                        <td>${skill.title || 'N/A'}</td>
+                        <td>${skill.category || 'N/A'}</td>
+                        <td>$${skill.rate || '0.00'}/hr</td>
+                        <td>${skill.workerName || 'N/A'}</td>
+                        <td>${createdDate}</td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="editSkill('${skillId}')">Edit</button>
+                            <button class="btn-action btn-delete" onclick="deleteSkill('${skillId}')">Delete</button>
+                        </td>
+                    `;
+                    
+                    skillsTable.appendChild(tr);
+                });
+            });
+        }
+        
+        function loadBookingsTable() {
+            const bookingsTable = document.getElementById('bookings-table-body');
+            bookingsTable.innerHTML = '';
+            
+            db.collection('bookings').get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => {
+                    const booking = doc.data();
+                    const bookingId = doc.id;
+                    
+                    const tr = document.createElement('tr');
+                    
+                    // Format date
+                    const bookingDate = booking.date ? booking.date.toDate().toLocaleDateString() : 'N/A';
+                    
+                    // Get status class
+                    let statusClass = '';
+                    if (booking.status === 'confirmed') statusClass = 'status-confirmed';
+                    else if (booking.status === 'completed') statusClass = 'status-completed';
+                    else if (booking.status === 'cancelled') statusClass = 'status-cancelled';
+                    
+                    tr.innerHTML = `
+                        <td>${booking.skillTitle || 'N/A'}</td>
+                        <td>${booking.workerName || 'N/A'}</td>
+                        <td>${booking.clientName || 'N/A'}</td>
+                        <td>${bookingDate}</td>
+                        <td><span class="${statusClass}">${booking.status || 'pending'}</span></td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="editBooking('${bookingId}')">Edit</button>
+                            <button class="btn-action btn-delete" onclick="deleteBooking('${bookingId}')">Delete</button>
+                        </td>
+                    `;
+                    
+                    bookingsTable.appendChild(tr);
+                });
+            });
+        }
+        
+        function loadPaymentsTable() {
+            const paymentsTable = document.getElementById('payments-table-body');
+            paymentsTable.innerHTML = '';
+            
+            db.collection('payments').get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => {
+                    const payment = doc.data();
+                    const paymentId = doc.id;
+                    
+                    const tr = document.createElement('tr');
+                    
+                    // Format date
+                    const paymentDate = payment.date ? payment.date.toDate().toLocaleDateString() : 'N/A';
+                    
+                    // Get status class
+                    let statusClass = '';
+                    if (payment.status === 'completed') statusClass = 'status-completed';
+                    else if (payment.status === 'failed') statusClass = 'status-failed';
+                    
+                    tr.innerHTML = `
+                        <td>$${payment.amount || '0.00'}</td>
+                        <td>${payment.workerName || 'N/A'}</td>
+                        <td>${payment.clientName || 'N/A'}</td>
+                        <td>${paymentDate}</td>
+                        <td><span class="${statusClass}">${payment.status || 'pending'}</span></td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="editPayment('${paymentId}')">Edit</button>
+                            <button class="btn-action btn-delete" onclick="deletePayment('${paymentId}')">Delete</button>
+                        </td>
+                    `;
+                    
+                    paymentsTable.appendChild(tr);
+                });
+            });
+        }
+        
+        function editUser(userId) {
+            // In a real app, you would implement this to edit a user
+            alert('Edit user with ID: ' + userId);
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                db.collection('users').doc(userId).delete().then(() => {
+                    loadUsersTable();
+                    loadAdminStats();
+                    alert('User deleted successfully!');
+                }).catch((error) => {
+                    alert('Error deleting user: ' + error.message);
+                });
+            }
+        }
+        
+        function editSkill(skillId) {
+            // In a real app, you would implement this to edit a skill
+            alert('Edit skill with ID: ' + skillId);
+        }
+        
+        function deleteSkill(skillId) {
+            if (confirm('Are you sure you want to delete this skill?')) {
+                db.collection('skills').doc(skillId).delete().then(() => {
+                    loadSkillsTable();
+                    loadAdminStats();
+                    alert('Skill deleted successfully!');
+                }).catch((error) => {
+                    alert('Error deleting skill: ' + error.message);
+                });
+            }
+        }
+        
+        function editBooking(bookingId) {
+            // In a real app, you would implement this to edit a booking
+            alert('Edit booking with ID: ' + bookingId);
+        }
+        
+        function deleteBooking(bookingId) {
+            if (confirm('Are you sure you want to delete this booking?')) {
+                db.collection('bookings').doc(bookingId).delete().then(() => {
+                    loadBookingsTable();
+                    loadAdminStats();
+                    alert('Booking deleted successfully!');
+                }).catch((error) => {
+                    alert('Error deleting booking: ' + error.message);
+                });
+            }
+        }
+        
+        function editPayment(paymentId) {
+            // In a real app, you would implement this to edit a payment
+            alert('Edit payment with ID: ' + paymentId);
+        }
+        
+        function deletePayment(paymentId) {
+            if (confirm('Are you sure you want to delete this payment?')) {
+                db.collection('payments').doc(paymentId).delete().then(() => {
+                    loadPaymentsTable();
+                    loadAdminStats();
+                    alert('Payment deleted successfully!');
+                }).catch((error) => {
+                    alert('Error deleting payment: ' + error.message);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Skills - Work Roots</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .skill-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .skill-form .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .skill-form .form-row .form-group {
+            flex: 1;
+        }
+        
+        .availability-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .day-checkbox {
+            display: none;
+        }
+        
+        .day-label {
+            padding: 0.5rem 1rem;
+            background-color: #f1f1f1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .day-checkbox:checked + .day-label {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .skill-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .skill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .skill-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .skill-category {
+            display: inline-block;
+            background-color: #e0f7fa;
+            color: #00838f;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .skill-rate {
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 0.5rem;
+        }
+        
+        .skill-availability {
+            margin-top: 1rem;
+        }
+        
+        .availability-title {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .availability-days-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .availability-day {
+            padding: 0.25rem 0.5rem;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .skill-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-edit {
+            background-color: #f39c12;
+        }
+        
+        .btn-edit:hover {
+            background-color: #d35400;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>WorkRoots</h2>
+                <p>Where Skills Meet Opportunity</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="skills.html" class="active">Skill Listing</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="payments.html">Payments</a></li>
+                <li><a href="jobs.html">Job Listing</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff" alt="User Avatar" id="user-avatar">
+                    <span id="user-greeting">Welcome, User</span>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Add New Skill</h2>
+                <form id="skill-form" class="skill-form">
+                    <div class="form-group">
+                        <label for="skill-title">Skill Title</label>
+                        <input type="text" id="skill-title" placeholder="e.g., Plumbing, Web Design" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="skill-category">Category</label>
+                            <select id="skill-category" required>
+                                <option value="">Select a category</option>
+                                <option value="Construction">Construction</option>
+                                <option value="Cleaning">Cleaning</option>
+                                <option value="Electrical">Electrical</option>
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="Carpentry">Carpentry</option>
+                                <option value="Landscaping">Landscaping</option>
+                                <option value="Painting">Painting</option>
+                                <option value="Moving">Moving</option>
+                                <option value="IT & Tech">IT & Tech</option>
+                                <option value="Design">Design</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="skill-rate">Hourly Rate ($)</label>
+                            <input type="number" id="skill-rate" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skill-description">Description</label>
+                        <textarea id="skill-description" placeholder="Describe your skills and experience" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Availability</label>
+                        <div class="availability-days">
+                            <input type="checkbox" id="monday" class="day-checkbox" value="Monday">
+                            <label for="monday" class="day-label">Monday</label>
+                            
+                            <input type="checkbox" id="tuesday" class="day-checkbox" value="Tuesday">
+                            <label for="tuesday" class="day-label">Tuesday</label>
+                            
+                            <input type="checkbox" id="wednesday" class="day-checkbox" value="Wednesday">
+                            <label for="wednesday" class="day-label">Wednesday</label>
+                            
+                            <input type="checkbox" id="thursday" class="day-checkbox" value="Thursday">
+                            <label for="thursday" class="day-label">Thursday</label>
+                            
+                            <input type="checkbox" id="friday" class="day-checkbox" value="Friday">
+                            <label for="friday" class="day-label">Friday</label>
+                            
+                            <input type="checkbox" id="saturday" class="day-checkbox" value="Saturday">
+                            <label for="saturday" class="day-label">Saturday</label>
+                            
+                            <input type="checkbox" id="sunday" class="day-checkbox" value="Sunday">
+                            <label for="sunday" class="day-label">Sunday</label>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn" onclick="addSkill()">Add Skill</button>
+                </form>
+            </div>
+            
+            <h2 class="section-title">My Listed Skills</h2>
+            <div class="grid" id="skills-grid">
+                <!-- Skills will be added here dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Your scripts -->
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Load user data
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.email}`;
+                
+                // Load user's avatar if available
+                db.collection('users').doc(user.uid).get().then((doc) => {
+                    if (doc.exists && doc.data().avatar) {
+                        document.getElementById('user-avatar').src = doc.data().avatar;
+                    }
+                });
+                
+                // Load user's skills
+                loadSkills();
+            } else {
+                // User is signed out - should be redirected by auth.js
+            }
+        });
+        
+        function loadSkills() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            const skillsGrid = document.getElementById('skills-grid');
+            skillsGrid.innerHTML = '';
+            
+            db.collection('skills').where('userId', '==', user.uid).get().then((querySnapshot) => {
+                querySnapshot.forEach((doc) => {
+                    const skill = doc.data();
+                    const skillId = doc.id;
+                    
+                    const availabilityDays = skill.availability || [];
+                    
+                    const skillCard = document.createElement('div');
+                    skillCard.className = 'skill-card';
+                    skillCard.innerHTML = `
+                        <h3 class="skill-title">${skill.title}</h3>
+                        <span class="skill-category">${skill.category}</span>
+                        <p class="skill-rate">$${skill.rate}/hour</p>
+                        <p>${skill.description}</p>
+                        
+                        <div class="skill-availability">
+                            <p class="availability-title">Available on:</p>
+                            <div class="availability-days-display">
+                                ${availabilityDays.map(day => `<span class="availability-day">${day}</span>`).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="skill-actions">
+                            <button class="btn btn-edit" onclick="editSkill('${skillId}')">Edit</button>
+                            <button class="btn btn-delete" onclick="deleteSkill('${skillId}')">Delete</button>
+                        </div>
+                    `;
+                    
+                    skillsGrid.appendChild(skillCard);
+                });
+            }).catch((error) => {
+                console.error('Error loading skills:', error);
+            });
+        }
+        
+        function addSkill() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            const title = document.getElementById('skill-title').value;
+            const category = document.getElementById('skill-category').value;
+            const rate = document.getElementById('skill-rate').value;
+            const description = document.getElementById('skill-description').value;
+            
+            // Get selected availability days
+            const availability = [];
+            document.querySelectorAll('.day-checkbox:checked').forEach((checkbox) => {
+                availability.push(checkbox.value);
+            });
+            
+            if (!title || !category || !rate || !description) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            db.collection('skills').add({
+                userId: user.uid,
+                title: title,
+                category: category,
+                rate: parseFloat(rate),
+                description: description,
+                availability: availability,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                // Clear form
+                document.getElementById('skill-form').reset();
+                // Reload skills
+                loadSkills();
+                alert('Skill added successfully!');
+            }).catch((error) => {
+                alert('Error adding skill: ' + error.message);
+            });
+        }
+        
+        function editSkill(skillId) {
+            // In a real app, you would implement this to edit a skill
+            alert('Edit skill with ID: ' + skillId);
+        }
+        
+        function deleteSkill(skillId) {
+            if (confirm('Are you sure you want to delete this skill?')) {
+                db.collection('skills').doc(skillId).delete().then(() => {
+                    loadSkills();
+                    alert('Skill deleted successfully!');
+                }).catch((error) => {
+                    alert('Error deleting skill: ' + error.message);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

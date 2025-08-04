@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments - Work Roots</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .payment-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .payment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .payment-title {
+            font-size: 1.25rem;
+            color: #2c3e50;
+        }
+        
+        .payment-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .payment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 0.25rem;
+        }
+        
+        .detail-value {
+            font-weight: 500;
+        }
+        
+        .payment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .status-pending {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        .status-completed {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-failed {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #3498db;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>WorkRoots</h2>
+                <p>Where Skills Meet Opportunity</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="skills.html">Skill Listing</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="payments.html" class="active">Payments</a></li>
+                <li><a href="jobs.html">Job Listing</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff" alt="User Avatar" id="user-avatar">
+                    <span id="user-greeting">Welcome, User</span>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Payment History</h2>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('received')">Received</div>
+                    <div class="tab" onclick="showTab('sent')">Sent</div>
+                </div>
+                
+                <div id="received-tab" class="tab-content active">
+                    <h3>Payments Received</h3>
+                    <div id="received-payments">
+                        <!-- Received payments will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div id="sent-tab" class="tab-content">
+                    <h3>Payments Sent</h3>
+                    <div id="sent-payments">
+                        <!-- Sent payments will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Your scripts -->
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Load user data
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.email}`;
+                
+                // Load user's avatar if available
+                db.collection('users').doc(user.uid).get().then((doc) => {
+                    if (doc.exists && doc.data().avatar) {
+                        document.getElementById('user-avatar').src = doc.data().avatar;
+                    }
+                });
+                
+                // Load payments
+                loadPayments();
+            } else {
+                // User is signed out - should be redirected by auth.js
+            }
+        });
+        
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelector(`.tab[onclick="showTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        }
+        
+        function loadPayments() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            // Load received payments (where user is the worker)
+            db.collection('payments').where('workerId', '==', user.uid).get().then((querySnapshot) => {
+                const receivedPayments = document.getElementById('received-payments');
+                receivedPayments.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    receivedPayments.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">💸</div>
+                            <h3>No payments received yet</h3>
+                            <p>When you complete jobs, payments will appear here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                querySnapshot.forEach((doc) => {
+                    const payment = doc.data();
+                    const paymentCard = createPaymentCard(payment, 'received');
+                    receivedPayments.appendChild(paymentCard);
+                });
+            }).catch((error) => {
+                console.error('Error loading received payments:', error);
+            });
+            
+            // Load sent payments (where user is the client)
+            db.collection('payments').where('clientId', '==', user.uid).get().then((querySnapshot) => {
+                const sentPayments = document.getElementById('sent-payments');
+                sentPayments.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    sentPayments.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">💸</div>
+                            <h3>No payments sent yet</h3>
+                            <p>When you pay for services, payments will appear here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                querySnapshot.forEach((doc) => {
+                    const payment = doc.data();
+                    const paymentCard = createPaymentCard(payment, 'sent');
+                    sentPayments.appendChild(paymentCard);
+                });
+            }).catch((error) => {
+                console.error('Error loading sent payments:', error);
+            });
+        }
+        
+        function createPaymentCard(payment, type) {
+            const paymentCard = document.createElement('div');
+            paymentCard.className = 'payment-card';
+            
+            // Get status class
+            let statusClass = 'status-pending';
+            if (payment.status === 'completed') statusClass = 'status-completed';
+            else if (payment.status === 'failed') statusClass = 'status-failed';
+            
+            // Format date
+            const paymentDate = payment.date ? payment.date.toDate().toLocaleDateString() : 'Not specified';
+            
+            paymentCard.innerHTML = `
+                <div class="payment-header">
+                    <h3 class="payment-title">${payment.jobTitle || 'Untitled Job'}</h3>
+                    <div class="payment-amount">$${payment.amount || '0.00'}</div>
+                </div>
+                
+                <div class="payment-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Date</div>
+                        <div class="detail-value">${paymentDate}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">${type === 'received' ? 'From' : 'To'}</div>
+                        <div class="detail-value">${type === 'received' ? payment.clientName : payment.workerName}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value">
+                            <span class="payment-status ${statusClass}">${payment.status || 'pending'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Method</div>
+                        <div class="detail-value">${payment.method || 'Not specified'}</div>
+                    </div>
+                </div>
+                
+                ${payment.notes ? `
+                <div class="detail-item">
+                    <div class="detail-label">Notes</div>
+                    <div class="detail-value">${payment.notes}</div>
+                </div>
+                ` : ''}
+            `;
+            
+            return paymentCard;
+        }
+    </script>
+</body>
+</html>

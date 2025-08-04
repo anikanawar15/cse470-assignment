@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Listings - Work Roots</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .search-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .job-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .job-title {
+            font-size: 1.25rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .job-rate {
+            font-weight: bold;
+            color: #27ae60;
+            white-space: nowrap;
+            margin-left: 1rem;
+        }
+        
+        .job-category {
+            display: inline-block;
+            background-color: #e0f7fa;
+            color: #00838f;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .job-description {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .job-worker {
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        
+        .job-worker-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 1rem;
+        }
+        
+        .job-worker-info h4 {
+            margin-bottom: 0.25rem;
+        }
+        
+        .job-worker-info p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .job-availability {
+            margin-top: 1rem;
+        }
+        
+        .availability-title {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .availability-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .availability-day {
+            padding: 0.25rem 0.5rem;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .job-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .btn-book {
+            background-color: #3498db;
+        }
+        
+        .btn-book:hover {
+            background-color: #2980b9;
+        }
+
+        /* Modal styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+  background-color: #fefefe;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 80%;
+  max-width: 500px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: black;
+}
+
+/* Form styles inside modal */
+#booking-form .form-group {
+  margin-bottom: 1rem;
+}
+
+#booking-form label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+#booking-form input, 
+#booking-form textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+#booking-form textarea {
+  min-height: 100px;
+}
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>WorkRoots</h2>
+                <p>Where Skills Meet Opportunity</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="skills.html">Skill Listing</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="payments.html">Payments</a></li>
+                <li><a href="jobs.html" class="active">Job Listing</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff" alt="User Avatar" id="user-avatar">
+                    <span id="user-greeting">Welcome, User</span>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">Find Skilled Workers</h2>
+                
+                <div class="search-filters">
+                    <div class="form-group">
+                        <label for="search-category">Category</label>
+                        <select id="search-category">
+                            <option value="">All Categories</option>
+                            <option value="Construction">Construction</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Carpentry">Carpentry</option>
+                            <option value="Landscaping">Landscaping</option>
+                            <option value="Painting">Painting</option>
+                            <option value="Moving">Moving</option>
+                            <option value="IT & Tech">IT & Tech</option>
+                            <option value="Design">Design</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="search-location">Location</label>
+                        <input type="text" id="search-location" placeholder="City or ZIP code">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="search-availability">Availability</label>
+                        <select id="search-availability">
+                            <option value="">Any day</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="search-rate">Max Rate ($/hr)</label>
+                        <input type="number" id="search-rate" min="0" step="1" placeholder="No limit">
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="searchJobs()">Search</button>
+                
+                <div class="grid" id="jobs-grid">
+                    <!-- Jobs will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+<div class="modal" id="booking-modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2>Book This Service</h2>
+    <form id="booking-form">
+      <input type="hidden" id="booking-skill-id">
+      <input type="hidden" id="booking-worker-id">
+      
+      <div class="form-group">
+        <label for="booking-date">Date</label>
+        <input type="date" id="booking-date" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="booking-time">Time</label>
+        <input type="time" id="booking-time" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="booking-location">Location</label>
+        <input type="text" id="booking-location" placeholder="Where will the work be done?" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="booking-message">Message to Worker</label>
+        <textarea id="booking-message" placeholder="Any special instructions or details"></textarea>
+      </div>
+      
+      <button type="button" class="btn" onclick="submitBooking()">Submit Booking</button>
+    </form>
+  </div>
+</div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Your scripts -->
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Load user data
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.email}`;
+                
+                // Load user's avatar if available
+                db.collection('users').doc(user.uid).get().then((doc) => {
+                    if (doc.exists && doc.data().avatar) {
+                        document.getElementById('user-avatar').src = doc.data().avatar;
+                    }
+                });
+                
+                // Load all jobs initially
+                searchJobs();
+            } else {
+                // User is signed out - should be redirected by auth.js
+            }
+        });
+        
+        function searchJobs() {
+            const category = document.getElementById('search-category').value;
+            const location = document.getElementById('search-location').value;
+            const availability = document.getElementById('search-availability').value;
+            const maxRate = document.getElementById('search-rate').value;
+            
+            let query = db.collection('skills');
+            
+            // Apply filters
+            if (category) {
+                query = query.where('category', '==', category);
+            }
+            
+            if (maxRate) {
+                query = query.where('rate', '<=', parseFloat(maxRate));
+            }
+            
+            // For location and availability, we'd need more complex queries
+            // For this demo, we'll just filter client-side
+            
+            query.get().then((querySnapshot) => {
+                const jobsGrid = document.getElementById('jobs-grid');
+                jobsGrid.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    jobsGrid.innerHTML = '<p>No jobs found matching your criteria.</p>';
+                    return;
+                }
+                
+                // Get current user ID to exclude their own skills
+                const currentUserId = auth.currentUser ? auth.currentUser.uid : null;
+                
+                querySnapshot.forEach((doc) => {
+                    const skill = doc.data();
+                    const skillId = doc.id;
+                    
+                    // Skip if this is the current user's skill
+                    if (skill.userId === currentUserId) return;
+                    
+                    // For demo purposes, we'll filter location and availability client-side
+                    // In a real app, you'd want to implement proper geolocation queries
+                    const availabilityDays = skill.availability || [];
+                    
+                    if (availability && !availabilityDays.includes(availability)) {
+                        return;
+                    }
+                    
+                    // Create job card
+                    const jobCard = document.createElement('div');
+                    jobCard.className = 'job-card';
+                    
+                    jobCard.innerHTML = `
+                        <div class="job-header">
+                            <div>
+                                <h3 class="job-title">${skill.title}</h3>
+                                <span class="job-category">${skill.category}</span>
+                            </div>
+                            <div class="job-rate">$${skill.rate}/hr</div>
+                        </div>
+                        
+                        <div class="job-description">
+                            ${skill.description}
+                        </div>
+                        
+                        ${availabilityDays.length > 0 ? `
+                        <div class="job-availability">
+                            <p class="availability-title">Available on:</p>
+                            <div class="availability-days">
+                                ${availabilityDays.map(day => `<span class="availability-day">${day}</span>`).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="job-worker">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(skill.workerName || 'Worker')}&background=3498db&color=fff" 
+                                 alt="Worker Avatar" class="job-worker-avatar">
+                            <div class="job-worker-info">
+                                <h4>${skill.workerName || 'Worker'}</h4>
+                                <p>${skill.workerRating ? `${skill.workerRating} ★` : 'New worker'}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="job-actions">
+                            <button class="btn btn-book" onclick="openBookingModal('${skillId}', '${skill.userId}', '${skill.title}', '${skill.workerName || 'Worker'}')">Book Now</button>
+                        </div>
+                    `;
+                    
+                    jobsGrid.appendChild(jobCard);
+                });
+                
+                if (jobsGrid.innerHTML === '') {
+                    jobsGrid.innerHTML = '<p>No jobs found matching your criteria.</p>';
+                }
+            }).catch((error) => {
+                console.error('Error loading jobs:', error);
+            });
+        }
+        
+        function openBookingModal(skillId, workerId, skillTitle, workerName) {
+  console.log("Opening booking modal for:", skillId, workerId); // Debug log
+  document.getElementById('booking-skill-id').value = skillId;
+  document.getElementById('booking-worker-id').value = workerId;
+  document.getElementById('booking-modal').style.display = 'block';
+  
+  // Set minimum date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('booking-date').min = today;
+}
+
+function closeModal() {
+  document.getElementById('booking-modal').style.display = 'none';
+}
+
+function submitBooking() {
+  const user = auth.currentUser;
+  if (!user) {
+    alert('Please log in to book a service');
+    return;
+  }
+  
+  const skillId = document.getElementById('booking-skill-id').value;
+  const workerId = document.getElementById('booking-worker-id').value;
+  const date = document.getElementById('booking-date').value;
+  const time = document.getElementById('booking-time').value;
+  const location = document.getElementById('booking-location').value;
+  const message = document.getElementById('booking-message').value;
+  
+  if (!date || !time || !location) {
+    alert('Please fill in all required fields');
+    return;
+  }
+  
+  console.log("Submitting booking for:", {skillId, workerId, date, time, location}); // Debug log
+  
+  // Get client info
+  db.collection('users').doc(user.uid).get().then((doc) => {
+    if (doc.exists) {
+      const clientData = doc.data();
+      
+      // Get skill info
+      return db.collection('skills').doc(skillId).get().then((skillDoc) => {
+        if (skillDoc.exists) {
+          const skillData = skillDoc.data();
+          
+          // Create booking
+          return db.collection('bookings').add({
+            skillId: skillId,
+            skillTitle: skillData.title,
+            workerId: workerId,
+            workerName: skillData.workerName || 'Worker',
+            clientId: user.uid,
+            clientName: clientData.name || 'Client',
+            date: new Date(date),
+            time: time,
+            location: location,
+            message: message,
+            status: 'pending',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      });
+    }
+  }).then(() => {
+    alert('Booking request sent successfully!');
+    closeModal();
+    document.getElementById('booking-form').reset();
+  }).catch((error) => {
+    console.error("Booking error:", error); // Debug log
+    alert('Error creating booking: ' + error.message);
+  });
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('booking-modal');
+  if (event.target === modal) {
+    closeModal();
+  }
+}
+    </script>
+</body>
+</html>

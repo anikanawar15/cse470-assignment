@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Work Roots</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 2rem;
+            border: 3px solid #3700ff;
+        }
+        
+        .profile-info h2 {
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .profile-info p {
+            color: #7f8c8d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-bio {
+            margin-top: 1rem;
+            line-height: 1.6;
+        }
+        
+        .edit-btn {
+            background-color: #196deb;
+            margin-top: 1rem;
+        }
+        
+        .achievements-section {
+            margin-top: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        
+        .edit-form {
+            display: none;
+        }
+        
+        .edit-form.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>WorkRoots</h2>
+                <p>Where Skills Meet Opportunity</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="profile.html" class="active">Profile</a></li>
+                <li><a href="skills.html">Skill Listing</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="payments.html">Payments</a></li>
+                <li><a href="jobs.html">Job Listing</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff" alt="User Avatar" id="user-avatar">
+                    <span id="user-greeting">Welcome, User</span>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="profile-view" id="profile-view">
+                <div class="profile-header">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff&size=100" alt="Profile Picture" class="profile-avatar" id="profile-picture">
+                    <div class="profile-info">
+                        <h2 id="profile-name">John Doe</h2>
+                        <p id="profile-email">john@example.com</p>
+                        <p id="profile-phone">+1 234 567 890</p>
+                        <p id="profile-address">123 Main St, Anytown, USA</p>
+                        <button class="btn edit-btn" onclick="toggleEditForm()">Edit Profile</button>
+                    </div>
+                </div>
+                <div class="profile-bio card">
+                    <h3>About Me</h3>
+                    <p id="profile-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                </div>
+                
+                <div class="achievements-section">
+                    <h3 class="section-title">Achievements</h3>
+                    <div class="achievement">
+                        <div class="achievement-icon">★</div>
+                        <div class="achievement-text">
+                            <h4>First Booking</h4>
+                            <p>Completed your first job booking</p>
+                        </div>
+                    </div>
+                    <div class="achievement">
+                        <div class="achievement-icon">★</div>
+                        <div class="achievement-text">
+                            <h4>5-Star Rating</h4>
+                            <p>Received a perfect 5-star rating from a client</p>
+                        </div>
+                    </div>
+                    <div class="achievement">
+                        <div class="achievement-icon">★</div>
+                        <div class="achievement-text">
+                            <h4>Top Performer</h4>
+                            <p>Ranked in the top 10% of workers this month</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="edit-form" id="edit-form">
+                <div class="card">
+                    <h2 class="card-title">Edit Profile</h2>
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label for="edit-name">Full Name</label>
+                            <input type="text" id="edit-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-phone">Phone Number</label>
+                            <input type="tel" id="edit-phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-address">Address</label>
+                            <input type="text" id="edit-address">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-bio">Bio</label>
+                            <textarea id="edit-bio"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-avatar">Profile Picture URL</label>
+                            <input type="url" id="edit-avatar">
+                        </div>
+                        <button type="button" class="btn" onclick="saveProfile()">Save Changes</button>
+                        <button type="button" class="btn" onclick="toggleEditForm()">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Your scripts -->
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Load user data
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.email}`;
+                
+                // Load profile data from Firestore
+                db.collection('users').doc(user.uid).get().then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        document.getElementById('profile-name').textContent = userData.name || 'No name set';
+                        document.getElementById('profile-email').textContent = user.email;
+                        document.getElementById('profile-phone').textContent = userData.phone || 'No phone set';
+                        document.getElementById('profile-address').textContent = userData.address || 'No address set';
+                        document.getElementById('profile-bio').textContent = userData.bio || 'No bio set';
+                        
+                        // Set form values
+                        document.getElementById('edit-name').value = userData.name || '';
+                        document.getElementById('edit-phone').value = userData.phone || '';
+                        document.getElementById('edit-address').value = userData.address || '';
+                        document.getElementById('edit-bio').value = userData.bio || '';
+                        document.getElementById('edit-avatar').value = userData.avatar || '';
+                        
+                        // Set avatar if available
+                        if (userData.avatar) {
+                            document.getElementById('profile-picture').src = userData.avatar;
+                            document.getElementById('user-avatar').src = userData.avatar;
+                        } else {
+                            const avatarName = encodeURIComponent(userData.name || user.email);
+                            const avatarUrl = `https://ui-avatars.com/api/?name=${avatarName}&background=3498db&color=fff`;
+                            document.getElementById('profile-picture').src = avatarUrl;
+                            document.getElementById('user-avatar').src = avatarUrl;
+                        }
+                    }
+                });
+            } else {
+                // User is signed out - should be redirected by auth.js
+            }
+        });
+        
+        function toggleEditForm() {
+            document.getElementById('profile-view').style.display = 'none';
+            document.getElementById('edit-form').style.display = 'block';
+        }
+        
+        function saveProfile() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            const name = document.getElementById('edit-name').value;
+            const phone = document.getElementById('edit-phone').value;
+            const address = document.getElementById('edit-address').value;
+            const bio = document.getElementById('edit-bio').value;
+            const avatar = document.getElementById('edit-avatar').value;
+            
+            db.collection('users').doc(user.uid).update({
+                name: name,
+                phone: phone,
+                address: address,
+                bio: bio,
+                avatar: avatar,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                // Update displayed values
+                document.getElementById('profile-name').textContent = name;
+                document.getElementById('profile-phone').textContent = phone;
+                document.getElementById('profile-address').textContent = address;
+                document.getElementById('profile-bio').textContent = bio;
+                
+                if (avatar) {
+                    document.getElementById('profile-picture').src = avatar;
+                    document.getElementById('user-avatar').src = avatar;
+                }
+                
+                // Switch back to view mode
+                document.getElementById('profile-view').style.display = 'block';
+                document.getElementById('edit-form').style.display = 'none';
+                
+                alert('Profile updated successfully!');
+            }).catch((error) => {
+                alert('Error updating profile: ' + error.message);
+            });
+        }
+    </script>
+</body>
+</html>

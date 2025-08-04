@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Work Roots</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        .booking-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .booking-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .booking-title {
+            font-size: 1.25rem;
+            color: #2c3e50;
+        }
+        
+        .booking-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        .status-confirmed {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-completed {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .status-cancelled {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .booking-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 0.25rem;
+        }
+        
+        .detail-value {
+            font-weight: 500;
+        }
+        
+        .booking-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        .booking-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-accept {
+            background-color: #2ecc71;
+        }
+        
+        .btn-accept:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-reject {
+            background-color: #e74c3c;
+        }
+        
+        .btn-reject:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-complete {
+            background-color: #3498db;
+        }
+        
+        .btn-complete:hover {
+            background-color: #2980b9;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #3498db;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>WorkRoots</h2>
+                <p>Where Skills Meet Opportunity</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="skills.html">Skill Listing</a></li>
+                <li><a href="bookings.html" class="active">Bookings</a></li>
+                <li><a href="payments.html">Payments</a></li>
+                <li><a href="jobs.html">Job Listing</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=3498db&color=fff" alt="User Avatar" id="user-avatar">
+                    <span id="user-greeting">Welcome, User</span>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">My Bookings</h2>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('received')">Received</div>
+                    <div class="tab" onclick="showTab('sent')">Sent</div>
+                </div>
+                
+                <div id="received-tab" class="tab-content active">
+                    <h3>Bookings Received</h3>
+                    <div id="received-bookings">
+                        <!-- Received bookings will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div id="sent-tab" class="tab-content">
+                    <h3>Bookings Sent</h3>
+                    <div id="sent-bookings">
+                        <!-- Sent bookings will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Your scripts -->
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Load user data
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                document.getElementById('user-greeting').textContent = `Welcome, ${user.email}`;
+                
+                // Load user's avatar if available
+                db.collection('users').doc(user.uid).get().then((doc) => {
+                    if (doc.exists && doc.data().avatar) {
+                        document.getElementById('user-avatar').src = doc.data().avatar;
+                    }
+                });
+                
+                // Load bookings
+                loadBookings();
+            } else {
+                // User is signed out - should be redirected by auth.js
+            }
+        });
+        
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelector(`.tab[onclick="showTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        }
+        
+        function loadBookings() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            // Load received bookings (where user is the worker)
+            db.collection('bookings').where('workerId', '==', user.uid).get().then((querySnapshot) => {
+                const receivedBookings = document.getElementById('received-bookings');
+                receivedBookings.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    receivedBookings.innerHTML = '<p>No bookings received yet.</p>';
+                    return;
+                }
+                
+                querySnapshot.forEach((doc) => {
+                    const booking = doc.data();
+                    const bookingId = doc.id;
+                    
+                    const bookingCard = createBookingCard(booking, bookingId, 'received');
+                    receivedBookings.appendChild(bookingCard);
+                });
+            }).catch((error) => {
+                console.error('Error loading received bookings:', error);
+            });
+            
+            // Load sent bookings (where user is the client)
+            db.collection('bookings').where('clientId', '==', user.uid).get().then((querySnapshot) => {
+                const sentBookings = document.getElementById('sent-bookings');
+                sentBookings.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    sentBookings.innerHTML = '<p>No bookings sent yet.</p>';
+                    return;
+                }
+                
+                querySnapshot.forEach((doc) => {
+                    const booking = doc.data();
+                    const bookingId = doc.id;
+                    
+                    const bookingCard = createBookingCard(booking, bookingId, 'sent');
+                    sentBookings.appendChild(bookingCard);
+                });
+            }).catch((error) => {
+                console.error('Error loading sent bookings:', error);
+            });
+        }
+        
+        function createBookingCard(booking, bookingId, type) {
+            const bookingCard = document.createElement('div');
+            bookingCard.className = 'booking-card';
+            
+            // Get status class
+            let statusClass = 'status-pending';
+            if (booking.status === 'confirmed') statusClass = 'status-confirmed';
+            else if (booking.status === 'completed') statusClass = 'status-completed';
+            else if (booking.status === 'cancelled') statusClass = 'status-cancelled';
+            
+            // Format date
+            const bookingDate = booking.date ? booking.date.toDate().toLocaleDateString() : 'Not specified';
+            
+            bookingCard.innerHTML = `
+                <div class="booking-header">
+                    <h3 class="booking-title">${booking.skillTitle}</h3>
+                    <span class="booking-status ${statusClass}">${booking.status || 'pending'}</span>
+                </div>
+                
+                <div class="booking-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Date</div>
+                        <div class="detail-value">${bookingDate}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Time</div>
+                        <div class="detail-value">${booking.time || 'Not specified'}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Location</div>
+                        <div class="detail-value">${booking.location || 'Not specified'}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">${type === 'received' ? 'Client' : 'Worker'}</div>
+                        <div class="detail-value">${type === 'received' ? booking.clientName : booking.workerName}</div>
+                    </div>
+                </div>
+                
+                ${booking.message ? `
+                <div class="booking-message">
+                    <div class="detail-label">Message</div>
+                    <p>${booking.message}</p>
+                </div>
+                ` : ''}
+            `;
+            
+            // Add actions based on status and type
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'booking-actions';
+            
+            if (type === 'received') {
+                if (booking.status === 'pending') {
+                    actionsDiv.innerHTML = `
+                        <button class="btn btn-accept" onclick="updateBookingStatus('${bookingId}', 'confirmed')">Accept</button>
+                        <button class="btn btn-reject" onclick="updateBookingStatus('${bookingId}', 'cancelled')">Reject</button>
+                    `;
+                } else if (booking.status === 'confirmed') {
+                    actionsDiv.innerHTML = `
+                        <button class="btn btn-complete" onclick="updateBookingStatus('${bookingId}', 'completed')">Mark as Completed</button>
+                    `;
+                }
+            } else if (type === 'sent' && booking.status === 'pending') {
+                actionsDiv.innerHTML = `
+                    <button class="btn btn-reject" onclick="updateBookingStatus('${bookingId}', 'cancelled')">Cancel</button>
+                `;
+            }
+            
+            if (actionsDiv.innerHTML.trim() !== '') {
+                bookingCard.appendChild(actionsDiv);
+            }
+            
+            return bookingCard;
+        }
+        
+        function updateBookingStatus(bookingId, status) {
+            if (confirm(`Are you sure you want to ${status} this booking?`)) {
+                db.collection('bookings').doc(bookingId).update({
+                    status: status,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    loadBookings();
+                    alert(`Booking ${status} successfully!`);
+                }).catch((error) => {
+                    alert('Error updating booking: ' + error.message);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
